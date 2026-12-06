@@ -130,6 +130,18 @@ MappingConfig.ConfigureMapping();
 
 var app = builder.Build();
 
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
+if (!app.Environment.IsDevelopment())
+{
+    var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
+    if (string.IsNullOrWhiteSpace(stripeSecretKey))
+    {
+        logger.LogWarning(
+            "Stripe:SecretKey is not configured - the API is running with the Mock payment gateway. " +
+            "Set the Stripe__SecretKey, Stripe__WebhookSecret and Stripe__PublishableKey environment variables to enable real Stripe payments.");
+    }
+}
+
 var runMigrations = builder.Configuration.GetValue<bool>("Migration:RunOnStartup");
 var runSeeder = builder.Configuration.GetValue<bool>("Seed:Enabled");
 

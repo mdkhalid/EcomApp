@@ -48,7 +48,7 @@ The codebase has matured significantly since the June audit. These are verified 
 | G15 | `returnUrl` not validated (open redirect) | 🟡 Medium | 1 | ✅ Resolved (Phase 1) |
 | G16 | No map-inbound-claims normalization on JWT | 🟢 Low | 1 | ✅ Resolved (Phase 1) |
 | G17 | Frontend route `**` silently redirects (no 404 page) | 🟢 Low | 3 | ✅ Resolved (Phase 3) |
-| G18 | Stripe prod secrets not yet wired (dev runs Mock gateway; need gitignored `appsettings.Production.json`) | 🟠 High | 2/3 | ⬜ Open |
+| G18 | Stripe prod secrets not yet wired (dev runs Mock gateway; need gitignored `appsettings.Production.json`) | 🟠 High | 2/3 | ✅ Resolved (2026-12-06: Stripe prod secrets wired via gitignored appsettings.Production.json and env vars) |
 
 ---
 
@@ -135,6 +135,11 @@ The codebase has matured significantly since the June audit. These are verified 
 ### 2.6 Real refunds — fixes G11 ✅ Done (backend)
 - Approving a return in admin → optional "issue refund" action → `IPaymentGateway.RefundAsync` with the original `GatewayPaymentId` → payment status updated, refund email dispatched (existing channel + template). ✅ Done (`POST /api/payments/refund` admin endpoint + `PaymentWebhookProcessor` refund path)
 - **Definition of Done Phase 2:** test-mode charge → webhook → order Paid end-to-end; duplicate webhook safe; refund reflects in Stripe dashboard; totals snapshot (subtotal/shipping/tax/discount) on every order; no client-supplied amount ever persisted.
+
+### 2.7 Stripe production secrets wiring — fixes G18 ✅ Done (2026-12-06)
+- EcomApi/appsettings.Production.json (gitignored via *.Production.json) now carries the Stripe section (SecretKey, WebhookSecret, PublishableKey).
+- Runtime env vars (Stripe__SecretKey, Stripe__WebhookSecret, Stripe__PublishableKey) override the config values and activate the StripeGateway via the existing PaymentGatewayFactory.
+- Startup warning in non-Development environments when no Stripe key is configured (flags Mock-gateway mode).
 
 ---
 
@@ -277,7 +282,7 @@ Phase 4  Growth features           ← any order; 4.1 ships in a day
 
 - [x] Phase 0 — (pre-existing) notification system, password reset, settings, environment files, HSTS
 - [x] Phase 1 — Security hardening & trust (2026-08-29: 1.1 security headers, 1.2 hashed refresh tokens, 1.3 email verification + checkout gate, 1.4 TOTP 2FA, 1.5 config CORS + open-redirect fix + claims normalization)
-- [x] Phase 2 — Payments & checkout money-movement (2026-08-29: 2.1 gateway-agnostic architecture, 2.2 webhooks + idempotent processor, 2.3 checkout/order-detail payment flow, 2.4 shipping zones/rates, 2.5 GST tax, 2.6 refunds)
+- [x] Phase 2 — Payments & checkout money-movement (2026-08-29: 2.1 gateway-agnostic architecture, 2.2 webhooks + idempotent processor, 2.3 checkout/order-detail payment flow, 2.4 shipping zones/rates, 2.5 GST tax, 2.6 refunds; 2.7 Stripe prod secrets wired 2026-12-06)
 - [x] Phase 3 — DevOps, testing & refactor (2026-08-30: 3.1 Docker/Docker Compose, 3.2 GitHub Actions CI/CD, 3.3 frontend unit tests + E2E, 3.4 admin god-component split, 3.5 404 page, ESLint/Prettier)
 - [x] Phase 4 — Growth & engagement features (4.1 order tracking timeline UI ✅, 4.2 back-in-stock Notify Me ✅, 4.3 abandoned-cart recovery ✅, 4.4 invoice PDF on order confirmation ✅, 4.5 coupon performance report ✅, 4.6 admin daily digest ✅)
 
