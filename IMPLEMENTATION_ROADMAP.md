@@ -39,7 +39,7 @@ The codebase has matured significantly since the June audit. These are verified 
 | G6 | Zero frontend tests (`*.spec.ts`) | 🟡 Medium | 3 | ✅ Resolved (Phase 3) |
 | G7 | No security-headers middleware (CSP, X-Frame-Options, nosniff) | 🟡 Medium | 1 | ✅ Resolved (Phase 1) |
 | G8 | Refresh tokens stored as plain Base64 | 🟡 Medium | 1 | ✅ Resolved (Phase 1) |
-| G9 | Rate limiting in-memory, auth endpoints only | 🟡 Medium | 1 | 🟡 Partial (auth endpoints covered; not global) |
+| G9 | Rate limiting in-memory, auth endpoints only | 🟡 Medium | 1 | ✅ Resolved (Phase 1: global in-memory RateLimitMiddleware, 30 req/min per IP) |
 | G10 | No shipping cost / tax (GST) calculation | 🟡 Medium | 2 | ✅ Resolved (Phase 2) |
 | G11 | Refunds have no money movement | 🟡 Medium | 2 | ✅ Resolved (Phase 2) |
 | G12 | CORS hard-coded to `localhost:4200` | 🟡 Medium | 1 | ✅ Resolved (Phase 1) |
